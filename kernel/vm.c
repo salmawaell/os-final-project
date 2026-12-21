@@ -156,9 +156,9 @@ void vmprint_helper(pagetable_t pagetable, int level, uint64 va)
       }
 
       printf("%p: pte %p pa %p\n",
-             (uint64)address,
-             (uint64)pte,
-             (uint64)PTE2PA(pte));
+       (void*)address,
+       (void*)pte,
+       (void*)PTE2PA(pte));
 
       if (level > 0 && !PTE_LEAF(pte))
       { // here we cehck if the entry points to another page table
@@ -173,7 +173,7 @@ void vmprint_helper(pagetable_t pagetable, int level, uint64 va)
 
 void vmprint(pagetable_t pagetable)
 {
-  printf("page table %p\n", (uint64)pagetable);
+  printf("page table %p\n", (void*)pagetable);
 
   vmprint_helper(pagetable, 2, 0); // to start printing from level2
 }
