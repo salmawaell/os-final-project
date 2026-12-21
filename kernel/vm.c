@@ -142,11 +142,43 @@ walkaddr(pagetable_t pagetable, uint64 va)
 
 
 #if defined(LAB_PGTBL) || defined(SOL_MMAP) || defined(SOL_COW)
-void
-vmprint(pagetable_t pagetable) {
-  // your code here
+void vmprint_helper(pagetable_t pagetable, int level, uint64 va)
+{
+  for (int i = 0; i < 512; i++)
+  {
+    pte_t pte = pagetable[i]; //here ehna 3ayzeen n get the current page table entry
+    if (pte & PTE_V)
+    { // just to check law el entry is valid
+      uint64 address = va | ((uint64)i << PXSHIFT(level)); // calc the virtual address
+      for (int j = 0; j < 3 - level; j++)
+      {
+        printf(" ..");
+      }
+
+      printf("%p: pte %p pa %p\n",
+             (uint64)address,
+             (uint64)pte,
+             (uint64)PTE2PA(pte));
+
+      if (level > 0 && !PTE_LEAF(pte))
+      { // here we cehck if the entry points to another page table
+
+        pagetable_t child = (pagetable_t)PTE2PA(pte); // get the next level page table
+
+        vmprint_helper(child, level - 1, address);
+      }
+    }
+  }
+}
+
+void vmprint(pagetable_t pagetable)
+{
+  printf("page table %p\n", (uint64)pagetable);
+
+  vmprint_helper(pagetable, 2, 0); // to start printing from level2
 }
 #endif
+
 
 
 
