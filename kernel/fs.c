@@ -496,29 +496,53 @@ itrunc(struct inode *ip)
   // seond we will empty the single indirect which is slot 11
   // third we will empty the double indirect which is slot 12
   // last thing we will make the inode empty 
-  int i, j;
-  struct buf *bp;
-  uint *a;
 
+  // defining the variabled
+  int i,j,k;
+  struct buf *bp,*bf2;
+  uint *a,*a2;
+
+
+  // emptying the direct slots 
   for(i = 0; i < NDIRECT; i++){
     if(ip->addrs[i]){
       bfree(ip->dev, ip->addrs[i]);
-      ip->addrs[i] = 0;
-    }
-  }
+      ip->addrs[i] = 0;}}
 
+  //emptying the single indirect slots 
   if(ip->addrs[NDIRECT]){
     bp = bread(ip->dev, ip->addrs[NDIRECT]);
     a = (uint*)bp->data;
     for(j = 0; j < NINDIRECT; j++){
       if(a[j])
-        bfree(ip->dev, a[j]);
-    }
+        bfree(ip->dev, a[j]);}
     brelse(bp);
     bfree(ip->dev, ip->addrs[NDIRECT]);
-    ip->addrs[NDIRECT] = 0;
-  }
+    ip->addrs[NDIRECT] = 0;}
 
+  // emptying the double indirect slots 
+  // if I say block[j] it is a block in the first level 
+  // which points to a block in the second level 
+  // if I say block[k] it is a block in the second level 
+  // which points to a block of data
+
+  // first we check if slot 12 is used 
+  // if slot is used we 
+  //     read the top block 
+  //     get the 256 number 
+  //     iterate over the 256 number 
+  //     in each block of the 256 block 
+  //       does this entry point to a second lebel block 
+  //       if answer is yes 
+  //           read the second level block 
+  //           get the 256 numbers 
+  //           iterate over each number 
+  //               free the data block it points to 
+  // after finishing iteration over the second level block
+  // we free the second block itself 
+  // after finishing reading the top block we free the top block itself
+  // then we set the slot 12 to 0 
+  
   ip->size = 0;
   iupdate(ip);
 }
