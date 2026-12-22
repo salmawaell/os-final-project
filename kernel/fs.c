@@ -538,26 +538,25 @@ itrunc(struct inode *ip)
   //           get the 256 numbers 
   //           iterate over each number 
   //               free the data block it points to 
-  // after finishing iteration over the second level block
-  // we free the second block itself 
+               // after finishing iteration over the second level block
+         // we free the second block itself 
   // after finishing reading the top block we free the top block itself
   // then we set the slot 12 to 0 
-  
   if(ip->addrs[NDIRECT+1]){                         
-    bp = bread(ip->dev,ip->addrs[NDIRECT+1]);      
-    a = (uint*)bp->data;                            
-    for(j = 0;j<NINDIRECT; j++){                
-      if(a[j]){                                  
-        bp2 = bread(ip->dev,a[j]);                
-        a2 = (uint*)bp2->data;                     
-        for(k = 0; k < NINDIRECT; k++){           
-          if(a2[k])                               
+    bp = bread(ip->dev,ip->addrs[NDIRECT+1]);
+    a = (uint*)bp->data;         
+    for(j = 0;j<NINDIRECT; j++){
+      if(a[j]){
+        bp2 = bread(ip->dev,a[j]);        
+        a2 = (uint*)bp2->data;      
+        for(k = 0; k < NINDIRECT; k++){
+          if(a2[k])           
             bfree(ip->dev,a2[k]);}
-        brelse(bp2);                              
+        brelse(bp2);                    
         bfree(ip->dev,a[j]);}}
-    brelse(bp);                                    
-    bfree(ip->dev,ip->addrs[NDIRECT+1]);           
-    ip->addrs[NDIRECT+1]= 0;}
+    brelse(bp);                     
+    bfree(ip->dev,ip->addrs[NDIRECT+1]);
+    ip->addrs[NDIRECT+1]= 0;}          
 
   ip->size = 0;
   iupdate(ip);
