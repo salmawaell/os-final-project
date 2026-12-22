@@ -485,6 +485,17 @@ bmap(struct inode *ip, uint bn)
 void
 itrunc(struct inode *ip)
 {
+  // i --> direct slots 
+  // j--> first level block 
+  // k --> second level block 
+  // bf --> buffer of indirect block 
+  // bf2 --> buffer of second level block 
+
+  // main algorithm we will follow 
+  // first we will make the direct slots empty 
+  // seond we will empty the single indirect which is slot 11
+  // third we will empty the double indirect which is slot 12
+  // last thing we will make the inode empty 
   int i, j;
   struct buf *bp;
   uint *a;
